@@ -1,0 +1,54 @@
+{
+  "manifest_version": 1,
+  "id": "cloudflare-tunnel",
+  "i18n": {
+    "default": {"name": "Cloudflare Tunnel", "description": "Expose OneKVM through a Cloudflare remotely managed tunnel."},
+    "zh": {"name": "Cloudflare Tunnel", "description": "通过 Cloudflare 远程托管隧道暴露 OneKVM。"},
+    "zh-TW": {"name": "Cloudflare Tunnel", "description": "透過 Cloudflare 遠端託管隧道暴露 OneKVM。"}
+  },
+  "version": "@VERSION@",
+  "api_version": 2,
+  "architecture": "@ARCH@",
+  "kind": "service",
+  "author": "OneKVM",
+  "homepage": "https://github.com/onekvm/onekvm-extension-cloudflare-tunnel",
+  "entrypoint": "bin/onekvm-cloudflare-tunnel-controller",
+  "permissions": ["network"],
+  "capabilities": [],
+  "services": [{
+    "id": "cloudflared",
+    "i18n": {
+      "default": {"name": "cloudflared", "description": "Outbound Cloudflare Tunnel connector."},
+      "zh": {"name": "cloudflared", "description": "Cloudflare Tunnel 出站连接器。"},
+      "zh-TW": {"name": "cloudflared", "description": "Cloudflare Tunnel 出站連接器。"}
+    }
+  }],
+  "icon": {"source": "lucide", "name": "cloud"},
+  "page": {"title": "Cloudflare Tunnel", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "lucide", "name": "cloud"}},
+  "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-cloudflare-tunnel-controller", "arguments": ["--controller"], "timeout_seconds": 5},
+  "methods": {"status": {}},
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["service_enabled", "tunnel_token", "protocol"],
+    "properties": {
+      "service_enabled": {
+        "type": "boolean", "title": "Cloudflare Tunnel", "default": true,
+        "i18n": {"default": "Cloudflare Tunnel", "zh": "Cloudflare Tunnel", "zh-TW": "Cloudflare Tunnel"}
+      },
+      "tunnel_token": {
+        "type": "string", "format": "password", "title": "Tunnel token", "default": "", "maxLength": 4096,
+        "i18n": {"default": "Tunnel token", "zh": "隧道令牌", "zh-TW": "隧道權杖"}
+      },
+      "protocol": {
+        "type": "string", "title": "Connector protocol", "default": "auto",
+        "enum": ["auto", "quic", "http2"],
+        "i18n": {"default": "Connector protocol", "zh": "连接协议", "zh-TW": "連線協定"}
+      }
+    }
+  },
+  "secret_fields": ["/tunnel_token"],
+  "memory_budget": "32M",
+  "resource_limits": {"memory_max": "64M", "cpu_quota": "40%", "tasks_max": 64, "limit_nofile": 1024},
+  "healthcheck": {"type": "exec", "command": ["bin/onekvm-cloudflare-tunnel-controller", "--health"], "timeout_seconds": 5}
+}
