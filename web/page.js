@@ -102,6 +102,7 @@
       .cf-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 22px; }
       .cf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
       .cf-value, .cf-settings > label, .cf-grid > label { display: grid; gap: 7px; min-width: 0; }
+      .cf-settings > label.cf-switch, .cf-grid > label.cf-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .cf-value code { overflow-wrap: anywhere; color: var(--n-text-color-1, #e5e7eb); font-family: var(--onekvm-font-mono, ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace); font-size: 13px; font-feature-settings: "tnum" 1, "zero" 1; font-variant-numeric: tabular-nums slashed-zero; font-weight: 500; line-height: 1.5; }
       .cf-value small, .cf-settings small, .cf-muted { color: var(--n-text-color-3, #888); }
       .cf-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
