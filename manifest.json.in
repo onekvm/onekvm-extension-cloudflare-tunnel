@@ -2,9 +2,9 @@
   "manifest_version": 1,
   "id": "cloudflare-tunnel",
   "i18n": {
-    "default": {"name": "Cloudflare Tunnel", "description": "Expose OneKVM through a Cloudflare remotely managed tunnel."},
-    "zh": {"name": "Cloudflare Tunnel", "description": "通过 Cloudflare 远程托管隧道暴露 OneKVM。"},
-    "zh-TW": {"name": "Cloudflare Tunnel", "description": "透過 Cloudflare 遠端託管隧道暴露 OneKVM。"}
+    "default": {"name": "Cloudflare Tunnel", "description": "Expose local services through a Cloudflare tunnel."},
+    "zh": {"name": "Cloudflare Tunnel", "description": "通过 Cloudflare 隧道暴露本机服务。"},
+    "zh-TW": {"name": "Cloudflare Tunnel", "description": "透過 Cloudflare 隧道暴露本機服務。"}
   },
   "version": "@VERSION@",
   "api_version": 2,
@@ -23,8 +23,8 @@
       "zh-TW": {"name": "cloudflared", "description": "Cloudflare Tunnel 出站連接器。"}
     }
   }],
-  "icon": {"source": "lucide", "name": "cloud"},
-  "page": {"title": "Cloudflare Tunnel", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "lucide", "name": "cloud"}},
+  "icon": {"source": "custom", "path": "web/logo.svg"},
+  "page": {"title": "Cloudflare Tunnel", "renderer": "vue", "entrypoint": "web/page.js", "icon": {"source": "custom", "path": "web/logo.svg"}},
   "controller": {"runtime": "executable", "entrypoint": "bin/onekvm-cloudflare-tunnel-controller", "arguments": ["--controller"], "timeout_seconds": 5},
   "methods": {"status": {}},
   "settings_schema": {
