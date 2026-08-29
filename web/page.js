@@ -65,12 +65,12 @@
 
       return () => h('section', { class: 'cf-page' }, [
         h('div', { class: 'cf-heading' }, [
-          h('div', [h('h2', labels.title), h('p', labels.description)]),
-          h(NButton, { secondary: true, loading: busy.value === 'refresh', disabled: Boolean(busy.value && busy.value !== 'refresh'), onClick: () => refresh(true) }, { default: () => labels.refresh }),
+          h('p', labels.description),
+          h(NButton, { secondary: true, size: 'small', loading: busy.value === 'refresh', disabled: Boolean(busy.value && busy.value !== 'refresh'), onClick: () => refresh(true) }, { default: () => labels.refresh }),
         ]),
         error.value ? h(NAlert, { type: 'error', showIcon: false }, { default: () => error.value }) : null,
         h(NSpin, { show: loading.value && !status.value.protocol }, { default: () => h('article', { class: 'cf-status' }, [
-          h('div', { class: 'cf-status-title' }, [h('strong', labels.status), h(NTag, { type: status.value.ready ? 'success' : 'warning', bordered: false }, { default: () => status.value.ready ? labels.ready : labels.missing })]),
+          h(NTag, { size: 'small', type: status.value.ready ? 'success' : 'warning', bordered: false }, { default: () => status.value.ready ? labels.ready : labels.missing }),
           h('div', { class: 'cf-values' }, [
             valueRow(labels.protocol, status.value.protocol),
             valueRow(labels.token, status.value.tokenConfigured ? '••••••••' : ''),
@@ -93,15 +93,15 @@
     apiVersion: 1,
     component: Page,
     styles: [`
-      .cf-page { display: grid; gap: 14px; }
-      .cf-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-      .cf-heading h2 { margin: 0; font-size: 18px; }
-      .cf-heading p { margin: 5px 0 0; color: var(--n-text-color-3, #888); max-width: 56ch; line-height: 1.45; }
-      .cf-status, .cf-settings { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--n-border-color, #444); border-radius: 8px; }
-      .cf-status-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-      .cf-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 22px; }
+      .cf-page { display: grid; gap: 10px; }
+      .cf-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .cf-heading p { margin: 0; color: var(--n-text-color-3, #888); font-size: 13px; line-height: 1.4; }
+      .cf-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--n-border-color, #444); border-radius: 6px; }
+      .cf-settings { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--n-border-color, #444); border-radius: 8px; }
+      .cf-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
       .cf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
-      .cf-value, .cf-settings > label, .cf-grid > label { display: grid; gap: 7px; min-width: 0; }
+      .cf-value { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+      .cf-settings > label, .cf-grid > label { display: grid; gap: 7px; min-width: 0; }
       .cf-settings > label.cf-switch, .cf-grid > label.cf-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .cf-value code { overflow-wrap: anywhere; color: var(--n-text-color-1, #e5e7eb); font-family: var(--onekvm-font-mono, ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace); font-size: 13px; font-feature-settings: "tnum" 1, "zero" 1; font-variant-numeric: tabular-nums slashed-zero; font-weight: 500; line-height: 1.5; }
       .cf-value small, .cf-settings small, .cf-muted { color: var(--n-text-color-3, #888); }
