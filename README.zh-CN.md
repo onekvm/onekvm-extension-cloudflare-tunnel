@@ -10,8 +10,8 @@
 ## 安装与启用
 
 ```sh
-onekvm-plugin-manager enable cloudflare-tunnel
-onekvm-plugin-manager disable cloudflare-tunnel
+onekvm-extension enable cloudflare-tunnel
+onekvm-extension disable cloudflare-tunnel
 ```
 
 ## 许可证
