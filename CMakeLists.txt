@@ -1,22 +1,36 @@
 cmake_minimum_required(VERSION 3.16)
 project(onekvm_extension_cloudflare_tunnel LANGUAGES CXX)
 
+set(ONEKVM_EXTENSION_VERSION "0.0.0-dev" CACHE STRING "Extension version")
+set(ONEKVM_EXTENSION_ARCH "unknown" CACHE STRING "Target architecture")
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_path(JSON_C_INCLUDE_DIR json-c/json.h)
-find_library(JSON_C_LIBRARY json-c)
-if(NOT JSON_C_INCLUDE_DIR OR NOT JSON_C_LIBRARY)
-  message(FATAL_ERROR "json-c development files are required")
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(JSON_C REQUIRED json-c)
+find_file(JSON_C_STATIC_LIBRARY NAMES libjson-c.a
+  HINTS ${JSON_C_LIBRARY_DIRS} NO_DEFAULT_PATH)
+if(NOT JSON_C_STATIC_LIBRARY)
+  message(FATAL_ERROR "Static json-c library not found")
 endif()
 
 add_executable(onekvm-cloudflare-tunnel-controller src/main.cpp)
-target_compile_options(onekvm-cloudflare-tunnel-controller PRIVATE -Wall -Wextra -Wpedantic)
-target_include_directories(onekvm-cloudflare-tunnel-controller PRIVATE ${JSON_C_INCLUDE_DIR})
-target_link_libraries(onekvm-cloudflare-tunnel-controller PRIVATE ${JSON_C_LIBRARY} m)
+target_compile_options(onekvm-cloudflare-tunnel-controller PRIVATE
+  -Wall -Wextra -Wpedantic)
+target_include_directories(onekvm-cloudflare-tunnel-controller PRIVATE
+  ${JSON_C_INCLUDE_DIRS})
+target_link_libraries(onekvm-cloudflare-tunnel-controller PRIVATE
+  ${JSON_C_STATIC_LIBRARY} m)
+
+set(VERSION "${ONEKVM_EXTENSION_VERSION}")
+set(ARCH "${ONEKVM_EXTENSION_ARCH}")
+configure_file(manifest.json.in manifest.json @ONLY)
 
 install(TARGETS onekvm-cloudflare-tunnel-controller RUNTIME DESTINATION bin)
+install(FILES web/page.js web/logo.svg DESTINATION web)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/manifest.json" DESTINATION .)
 
 include(CTest)
 if(BUILD_TESTING)

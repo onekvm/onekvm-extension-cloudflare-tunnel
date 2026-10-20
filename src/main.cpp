@@ -141,13 +141,9 @@ bool OptionalInt(json_object *root, const char *name, int &output) {
 }
 
 std::string Executable(std::string_view name) {
-  std::vector<char> buffer(4096);
-  const ssize_t length =
-      readlink("/proc/self/exe", buffer.data(), buffer.size() - 1);
-  if (length <= 0)
-    return "bin/" + std::string(name);
-  buffer[static_cast<std::size_t>(length)] = '\0';
-  return (std::filesystem::path(buffer.data()).parent_path() / name).string();
+  if (name == "cloudflared")
+    return EnvironmentPath("ONEKVM_CLOUDFLARED", "/usr/bin/cloudflared");
+  return std::string(name);
 }
 
 [[noreturn]] void Exec(std::vector<std::string> arguments) {
@@ -260,6 +256,8 @@ struct Settings {
   bool service_enabled = true;
   std::string tunnel_token;
   std::string protocol = "auto";
+  bool use_custom_config = false;
+  std::string custom_config;
 };
 
 bool ValidProtocol(std::string_view value) {
@@ -279,10 +277,13 @@ bool LoadSettings(bool allow_missing, Settings &settings, std::string &error) {
       json_object_is_type(root, json_type_object) &&
       OptionalBool(root, "service_enabled", settings.service_enabled) &&
       OptionalString(root, "tunnel_token", settings.tunnel_token) &&
-      OptionalString(root, "protocol", settings.protocol);
+      OptionalString(root, "protocol", settings.protocol) &&
+      OptionalBool(root, "use_custom_config", settings.use_custom_config) &&
+      OptionalString(root, "custom_config", settings.custom_config);
   json_object_put(root);
   if (!valid || settings.tunnel_token.size() > 4096 ||
-      !ValidProtocol(settings.protocol)) {
+      !ValidProtocol(settings.protocol) ||
+      settings.custom_config.size() > 4096) {
     error = "invalid Cloudflare Tunnel settings";
     return false;
   }
@@ -290,7 +291,11 @@ bool LoadSettings(bool allow_missing, Settings &settings, std::string &error) {
 }
 
 bool Ready(const Settings &settings) {
-  return settings.service_enabled && !settings.tunnel_token.empty();
+  if (!settings.service_enabled)
+    return false;
+  if (settings.use_custom_config)
+    return !settings.custom_config.empty();
+  return !settings.tunnel_token.empty();
 }
 
 void PrintStatus(const Settings &settings) {
@@ -312,10 +317,16 @@ void PrintStatus(const Settings &settings) {
   json_object_put(plan);
 }
 
+std::string EffectiveConfig(const Settings &settings) {
+  if (settings.use_custom_config)
+    return settings.custom_config;
+  return "no-autoupdate: true\nprotocol: " + settings.protocol +
+         "\ntoken: " + EscapeQuoted(settings.tunnel_token) + "\n";
+}
+
 int Start(const Settings &settings, const std::string &data, std::string &error) {
   const std::string config_path = data + "/config.yml";
-  std::string config = "no-autoupdate: true\nprotocol: " + settings.protocol +
-                       "\ntoken: " + EscapeQuoted(settings.tunnel_token) + "\n";
+  const std::string config = EffectiveConfig(settings);
   if (!WriteSecret(config_path, config, error))
     return 1;
   Exec({Executable("cloudflared"), "--config", config_path, "--no-autoupdate",
@@ -355,14 +366,33 @@ bool Controller(std::string &error) {
     const std::string method =
         method_valid ? json_object_get_string(method_value) : "";
     json_object_put(root);
-    if (method != "status") {
+    if (method != "status" && method != "config") {
       error = "unknown public method " + method;
       return false;
     }
     Settings settings;
     if (!LoadSettings(true, settings, error))
       return false;
-    PrintStatus(settings);
+    if (method == "config") {
+      json_object *response = json_object_new_object();
+      json_object_object_add(response, "filename",
+                             json_object_new_string("config.yml"));
+      json_object_object_add(
+          response, "content",
+          json_object_new_string(EffectiveConfig(settings).c_str()));
+      json_object_object_add(
+          response, "custom",
+          json_object_new_boolean(settings.use_custom_config));
+      json_object *plan = json_object_new_object();
+      json_object_object_add(plan, "actions", json_object_new_array());
+      json_object_object_add(plan, "response", response);
+      std::cout << json_object_to_json_string_ext(plan, JSON_C_TO_STRING_PLAIN)
+                << '\n'
+                << std::flush;
+      json_object_put(plan);
+    } else {
+      PrintStatus(settings);
+    }
     return true;
   }
   json_object_put(root);

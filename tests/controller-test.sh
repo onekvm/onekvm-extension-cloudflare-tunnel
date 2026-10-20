@@ -20,7 +20,9 @@ cat >"$test_root/bin/cloudflared" <<'EOF'
 printf '%s\n' "$@" >"$ONEKVM_EXTENSION_DATA/args"
 EOF
 chmod 0755 "$test_root/bin/cloudflared"
-ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" "$test_root/bin/onekvm-cloudflare-tunnel-controller" --run
+ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" \
+ONEKVM_CLOUDFLARED="$test_root/bin/cloudflared" \
+    "$test_root/bin/onekvm-cloudflare-tunnel-controller" --run
 grep -q -- "--config" "$test_root/data/args"
 grep -q 'no-autoupdate: true' "$test_root/data/config.yml"
 grep -q 'protocol: quic' "$test_root/data/config.yml"
