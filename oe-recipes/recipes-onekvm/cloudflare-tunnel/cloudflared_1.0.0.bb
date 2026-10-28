@@ -4,18 +4,20 @@ HOMEPAGE = "https://github.com/cloudflare/cloudflared"
 SECTION = "networking"
 LICENSE = "Apache-2.0"
 LIC_FILES_CHKSUM = "file://src/${GO_IMPORT}/LICENSE;md5=175792518e4ac015ab6696d16c4f607e"
-PR = "r2"
+PR = "r3"
 
 GO_IMPORT = "github.com/cloudflare/cloudflared"
 GO_INSTALL = "${GO_IMPORT}/cmd/cloudflared"
 GO_LINKSHARED = ""
+GO_EXTRA_LDFLAGS += "-X main.Version=2026.10.5"
 
 SRC_URI = "git://github.com/cloudflare/cloudflared.git;protocol=https;nobranch=1;destsuffix=${GO_SRCURI_DESTSUFFIX}"
-SRCREV = "733bfb939963e150dcf5c4faddb1603f744fbc98"
+SRCREV = "99b2eb2c0152862af2b1abf7c7b4e2170a46b9fe"
 
-include onekvm-extension-cloudflare-tunnel-go-mods.inc
+include cloudflared-go-mods.inc
+include cloudflared-licenses.inc
 
-inherit go-mod go-mod-update-modules
+inherit go-mod go-mod-update-modules onekvm-go-modern onekvm-go-license-review
 
 CGO_ENABLED = "0"
 GOBUILDFLAGS:remove = "-buildmode=pie"

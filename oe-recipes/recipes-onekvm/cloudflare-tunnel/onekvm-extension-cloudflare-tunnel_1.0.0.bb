@@ -2,7 +2,7 @@ SUMMARY = "OneKVM Cloudflare Tunnel service extension"
 HOMEPAGE = "https://github.com/onekvm/onekvm-extension-cloudflare-tunnel"
 LICENSE = "GPL-3.0-only"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=1ebbd3e34237af26da5dc08a4e440464"
-PR = "r3"
+PR = "r4"
 
 ONEKVM_COMPONENT_GIT_URI ??= "git://github.com/onekvm/onekvm-extension-cloudflare-tunnel.git;protocol=https;branch=main"
 ONEKVM_COMPONENT_SRCREV ??= ""
@@ -25,4 +25,4 @@ EXTRA_OECMAKE += " \
 
 # Program package owns /usr/bin/cloudflared. The extension host owns daemon
 # lifecycle; do not depend on a companion systemd unit.
-RDEPENDS:${PN} += "cloudflared"
+RDEPENDS:${PN} += "cloudflared (>= 1.0.0-r3)"
