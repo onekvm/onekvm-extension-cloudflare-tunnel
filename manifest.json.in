@@ -30,7 +30,7 @@
   "settings_schema": {
     "type": "object",
     "additionalProperties": false,
-    "required": ["service_enabled", "tunnel_token", "protocol"],
+    "required": ["service_enabled", "protocol"],
     "properties": {
       "service_enabled": {
         "type": "boolean", "title": "Cloudflare Tunnel", "default": true,
