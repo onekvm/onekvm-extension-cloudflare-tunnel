@@ -12,7 +12,10 @@ printf '%s' '{"event":"enable","extension_id":"cloudflare-tunnel","enabled":true
 printf '%s' '{"event":"config_changed","extension_id":"cloudflare-tunnel","enabled":true}' | run | grep -q '"type":"remove_all"'
 printf '%s' '{"event":"disable","extension_id":"cloudflare-tunnel","enabled":false}' | run | grep -q '"type":"remove_all"'
 printf '%s' '{"event":"invoke","extension_id":"cloudflare-tunnel","enabled":true,"method":"status"}' | run | grep -q '"ready":true'
-ONEKVM_EXTENSION_CONFIG="$test_root/config" "$binary" --health
+if ONEKVM_EXTENSION_CONFIG="$test_root/config" "$binary" --health; then
+  echo "configured service reported healthy without a client" >&2
+  exit 1
+fi
 mkdir -p "$test_root/bin"
 cp "$binary" "$test_root/bin/onekvm-cloudflare-tunnel-controller"
 cat >"$test_root/bin/cloudflared" <<'EOF'
