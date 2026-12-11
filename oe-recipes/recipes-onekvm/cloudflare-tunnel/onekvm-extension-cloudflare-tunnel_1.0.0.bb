@@ -25,4 +25,4 @@ EXTRA_OECMAKE += " \
 
 # Program package owns /usr/bin/cloudflared. The extension host owns daemon
 # lifecycle; do not depend on a companion systemd unit.
-RDEPENDS:${PN} += "cloudflared (>= 1.0.0-r3)"
+RDEPENDS:${PN} += "cloudflared (>= 1.0.0-r3) onekvm-extension-dedicated-account"
