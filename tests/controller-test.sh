@@ -3,7 +3,8 @@ set -eu
 binary=$1
 test_root=${TMPDIR:-/tmp}/onekvm-cloudflare-tunnel-$$
 trap 'rm -rf "$test_root"' EXIT HUP INT TERM
-mkdir -p "$test_root/config" "$test_root/data"
+mkdir -p "$test_root/config" "$test_root/data" "$test_root/sockets"
+export ONEKVM_EXTENSION_SOCKET="$test_root/sockets"
 printf '%s\n' '{"service_enabled":true,"tunnel_token":"","protocol":"auto"}' >"$test_root/config/config.json"
 run() { ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/data" "$binary" --controller; }
 printf '%s' '{"event":"enable","extension_id":"cloudflare-tunnel","enabled":true}' | run | grep -q '"type":"remove_all"'
@@ -27,6 +28,7 @@ ONEKVM_EXTENSION_CONFIG="$test_root/config" ONEKVM_EXTENSION_DATA="$test_root/da
 ONEKVM_CLOUDFLARED="$test_root/bin/cloudflared" \
     "$test_root/bin/onekvm-cloudflare-tunnel-controller" --run
 grep -q -- "--config" "$test_root/data/args"
-grep -q 'no-autoupdate: true' "$test_root/data/config.yml"
-grep -q 'protocol: quic' "$test_root/data/config.yml"
-[ "$(stat -c '%a' "$test_root/data/config.yml")" = 600 ]
+grep -q 'no-autoupdate: true' "$test_root/sockets/generated/config.yml"
+grep -q 'protocol: quic' "$test_root/sockets/generated/config.yml"
+[ "$(stat -c '%a' "$test_root/sockets/generated/config.yml")" = 600 ]
+[ ! -e "$test_root/data/config.yml" ]
